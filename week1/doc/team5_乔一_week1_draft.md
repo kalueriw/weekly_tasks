@@ -44,15 +44,7 @@ Secure Boot 保持开启。Ubuntu 的引导程序带微软签名，能通过固�
 
 压缩结果保持"未分配"，不新建分区，不格式化。
 
-### 2.4 关闭快速启动与 BitLocker
-
-安装前关闭这两项 Windows 设置，否则装完可能进不去系统。
-
-快速启动：控制面板 → 电源选项 → 选择电源按钮的功能 → 更改当前不可用的设置 → 取消"启用快速启动" → 保存。开启时"关机"实际是半休眠，可能跳过 USB 检测，Windows 分区也处于未干净卸载状态。
-
-BitLocker：设置 → 隐私和安全 → 设备加密。若已开启，先关闭并等待解密完成。开着加密装双系统，重启进 Windows 会索要 48 位恢复密钥。
-
-### 2.5 从 U 盘启动
+### 2.4 从 U 盘启动
 
 重启后从 U 盘引导，有两种方式。
 
@@ -62,7 +54,7 @@ BitLocker：设置 → 隐私和安全 → 设备加密。若已开启，先关�
 
 U 盘同时出现两项时，选带 `UEFI:` 前缀的一项。不带前缀的是 Legacy 模式。
 
-### 2.6 安装与手动分区
+### 2.5 安装与手动分区
 
 U 盘启动后选第一项进入安装程序。键盘布局选 Chinese，不勾选"安装 Ubuntu 时下载更新"，安装类型选"其他选项"。
 
@@ -80,7 +72,7 @@ EFI 分区从预留空间新建，格式化后挂载到 `/boot/efi`。Windows �
 
 点击"现在安装"，随后选择时区、设置用户名和密码。
 
-### 2.7 重启与启动菜单
+### 2.6 重启与启动菜单
 
 安装完成后点击重启，拔出 U 盘。重启出现 GRUB 菜单，共四项：`Ubuntu`、`Ubuntu 的高级选项`、`Windows Boot Manager (在 /dev/nvme0n1p1)`、`UEFI Firmware Settings`。
 
@@ -104,7 +96,7 @@ GRUB 菜单只显示数秒，此时系统尚未启动，只能用手机拍摄。
 timedatectl set-local-rtc 1 --adjust-system-clock
 ```
 
-### 2.8 换源与安装常用工具
+### 2.7 换源与安装常用工具
 
 Ubuntu 默认软件源在国外，安装软件包速度慢。改为国内镜像站后速度提升。
 
@@ -137,7 +129,7 @@ sudo apt install -y git vim curl wget build-essential
 
 `build-essential` 提供 gcc、g++、make，是编译 C++ 的前提。截图中 `build-essential` 和 `git` 已是最新版，本次新增安装了 `curl`、`vim`、`vim-runtime`。
 
-### 2.9 VSCode 与 C++ 环境
+### 2.8 VSCode 与 C++ 环境
 
 从官网下载 `.deb` 安装包，执行：
 
@@ -145,8 +137,6 @@ sudo apt install -y git vim curl wget build-essential
 cd ~/Downloads
 sudo apt install ./code_*.deb
 ```
-
-用 `apt` 而不是 `dpkg`，安装时自动补齐依赖。
 
 打开 VSCode，按 `Ctrl+Shift+X`，搜索 C++，安装 Microsoft 的 C/C++ 扩展（`ms-vscode.cpptools`）。
 
@@ -185,7 +175,7 @@ g++ hello.cpp -o hello && ./hello
 
 终端输出 `hello world`，下一行 `[1] + Done /usr/bin/gdb --interpreter=mi ...` 说明程序由 gdb 启动，调试已生效。
 
-### 2.10 Git 版本管理
+### 2.9 Git 版本管理
 
 ```bash
 sudo apt install -y git
@@ -211,9 +201,7 @@ git push -u origin main
 
 顺序不能调换，缺少 `commit` 直接 `push` 会报 `src refspec main does not match any`。
 
-GitHub 自 2021 年起不支持账号密码认证，`push` 时需要 Personal Access Token 或 SSH 密钥。
-
-### 2.11 撰写报告
+### 2.10 撰写报告
 
 图片用相对路径引用：
 
@@ -235,7 +223,6 @@ GitHub 自 2021 年起不支持账号密码认证，`push` 时需要 Personal Ac
 
 ### 4.1 模块理解
 
-UEFI 固件不读 MBR 引导扇区，而是执行 GPT 磁盘上 ESP 分区里的 `.efi` 程序。Windows 的是 `EFI/Microsoft/Boot/bootmgfw.efi`，Ubuntu 的是 `EFI/ubuntu/grubx64.efi`。两者可以放在同一个 ESP，也可以各用一个。本次为 Ubuntu 新建了 500 MB 的 ESP。
 
 GRUB 负责显示菜单并把控制权交给所选系统。Windows 菜单项由 `os-prober` 探测生成，`update-grub` 重写 `/boot/grub/grub.cfg`。
 
@@ -257,11 +244,11 @@ NTFS 是 Windows 的文件系统，ext4 是 Linux 的。Windows 默认无法读�
 
 | 编号 | 位置 | 文件名 | 内容 | 状态 |
 |---|---|---|---|---|
-| 1 | 2.7 | `01-grub.jpg` | GRUB 启动菜单（手机拍摄） | 已有 |
-| 2 | 2.7 | `02-desktop.png` | Ubuntu 20.04 桌面 | 已有 |
-| 3 | 2.8 | `03-apt.png` | 换源后的 apt update | 已有 |
-| 4 | 2.8 | `04-install.png` | 安装常用工具 | 已有 |
-| 5 | 2.9 | `05-cpp.png` | C/C++ 扩展已安装 | 已有 |
-| 6 | 2.9 | `06-hello.png` | Hello World 运行结果 | 已有 |
+| 1 | 2.6 | `01-grub.jpg` | GRUB 启动菜单（手机拍摄） | 已有 |
+| 2 | 2.6 | `02-desktop.png` | Ubuntu 20.04 桌面 | 已有 |
+| 3 | 2.7 | `03-apt.png` | 换源后的 apt update | 已有 |
+| 4 | 2.7 | `04-install.png` | 安装常用工具 | 已有 |
+| 5 | 2.8 | `05-cpp.png` | C/C++ 扩展已安装 | 已有 |
+| 6 | 2.8 | `06-hello.png` | Hello World 运行结果 | 已有 |
 
 截图存放在与 `.md` 同级的 `images/` 目录。
