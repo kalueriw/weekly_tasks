@@ -78,7 +78,7 @@ EFI 分区从预留空间新建，格式化后挂载到 `/boot/efi`。Windows �
 
 图 1　GRUB 双系统启动菜单
 
-![GRUB 双系统启动菜单](images/01-grub.jpg)
+![GRUB 双系统启动菜单](../imgs/01-grub.jpg)
 
 菜单中同时有 Ubuntu 与 Windows Boot Manager，说明双系统安装成功。括号指向 Windows 原有的 ESP，Ubuntu 的引导程序在新建的 500 MB 分区上。
 
@@ -88,7 +88,7 @@ GRUB 菜单只显示数秒，此时系统尚未启动，只能用手机拍摄。
 
 图 2　Ubuntu 桌面
 
-![Ubuntu 桌面](images/02-desktop.png)
+![Ubuntu 桌面](../imgs/02-desktop.png)
 
 系统时间比实际时间少 8 小时。Windows 把硬件时钟当本地时间，Ubuntu 默认当 UTC。执行以下命令修正：
 
@@ -113,7 +113,7 @@ sudo apt update
 
 图 3　换源后的 apt update
 
-![换源后的 apt update](images/03-apt.png)
+![换源后的 apt update](../imgs/03-apt.png)
 
 除第一行的 Microsoft 源外，其余索引均从 `mirrors.tuna.tsinghua.edu.cn` 获取，换源生效。
 
@@ -125,7 +125,7 @@ sudo apt install -y git vim curl wget build-essential
 
 图 4　安装常用工具
 
-![安装常用工具](images/04-install.png)
+![安装常用工具](../imgs/04-install.png)
 
 `build-essential` 提供 gcc、g++、make，是编译 C++ 的前提。截图中 `build-essential` 和 `git` 已是最新版，本次新增安装了 `curl`、`vim`、`vim-runtime`。
 
@@ -142,7 +142,7 @@ sudo apt install ./code_*.deb
 
 图 5　扩展面板中的 C/C++
 
-![C/C++ 插件已安装](images/05-cpp.png)
+![C/C++ 插件已安装](../imgs/05-cpp.png)
 
 新建目录和源文件：
 
@@ -171,7 +171,7 @@ g++ hello.cpp -o hello && ./hello
 
 图 6　Hello World 运行结果
 
-![Hello World 运行结果](images/06-hello.png)
+![Hello World 运行结果](../imgs/06-hello.png)
 
 终端输出 `hello world`，下一行 `[1] + Done /usr/bin/gdb --interpreter=mi ...` 说明程序由 gdb 启动，调试已生效。
 
@@ -206,7 +206,7 @@ git push -u origin main
 图片用相对路径引用：
 
 ```markdown
-![GRUB 双系统启动菜单](images/01-grub.jpg)
+![GRUB 双系统启动菜单](../imgs/01-grub.jpg)
 ```
 
 `.md` 与 `images/` 放在同一层。图片文件名不使用空格和中文。
@@ -234,7 +234,7 @@ NTFS 是 Windows 的文件系统，ext4 是 Linux 的。Windows 默认无法读�
 
 ### 4.2 心得
 
-装机的风险集中在安装之前：快速启动是否关闭、BitLocker 是否解密、EFI 分区是否被误格式化。这三件与安装过程无关，但任一件出错，后果都比装不上严重。
+装机的风险集中在动手之前。EFI 分区选错或误格式化，会导致 Windows 无法启动，后果比装不上严重。
 
 教程有环境依赖。参考链接的 BIOS 操作是华为界面，本机 BIOS 没有对应选项。照抄步骤而不清楚这一步的作用，换一台机器就会卡住。
 
