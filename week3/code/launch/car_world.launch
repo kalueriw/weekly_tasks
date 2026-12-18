@@ -1,6 +1,7 @@
 <launch>
-  <arg name="world_name" default="$(env HOME)/Week3/worlds/week3.world"/>
-  <arg name="model" default="$(env HOME)/Week3/urdf/car.urdf.xacro"/>
+  <arg name="base_dir" default="$(env HOME)/Week3"/>
+  <arg name="world_name" default="$(arg base_dir)/worlds/week3.world"/>
+  <arg name="model" default="$(arg base_dir)/urdf/car.urdf.xacro"/>
 
   <include file="$(find gazebo_ros)/launch/empty_world.launch">
     <arg name="world_name" value="$(arg world_name)"/>
