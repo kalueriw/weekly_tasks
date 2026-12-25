@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Week4 任务 3：单应矩阵与尺度换算（小车相机图 640x480）。
 
-输入: imgs/input/calibration.jpg (= imgs/input/pose1.jpg，小车相机图，640x480)
+输入: imgs/input/calibration.png (= imgs/input/pose1.png，小车相机图，640x480)
 已知:
   车道宽（白线内边到内边，卷尺实测同一蓝色车道）W_real = 0.85 m
   相机内参（组内参考参数，640x480，无畸变）fx=570.64, fy=570.02, cx=329.20, cy=251.58
@@ -147,7 +147,7 @@ def main():
     ap = argparse.ArgumentParser()
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.dirname(here)
-    ap.add_argument("--image", default=os.path.join(root, "imgs", "input", "calibration.jpg"))
+    ap.add_argument("--image", default=os.path.join(root, "imgs", "input", "calibration.png"))
     ap.add_argument("--out-dir", default=os.path.join(root, "imgs"))
     ap.add_argument("--docs-dir", default=os.path.join(root, "doc"))
     args = ap.parse_args()
@@ -328,7 +328,7 @@ def main():
     L.append("相机高度 h = s * (b*cos(theta) - sin(theta))")
     L.append("地面纵向距离 Y = s * (b*sin(theta) + cos(theta))")
     L.append("```")
-    L.append(f"\n在 y=405..475 多行检查：相机高度 h = {h_cam:.4f} m，各行标准差 {h_std:.2e} m（恒定，说明内参/俯仰/车道宽自洽）。\n")
+    L.append(f"\n在 y=405..475 多行检查：相机高度 h = {h_cam:.4f} m，各行标准差 {h_std:.2e} m（由直线与投影模型代数上恒成立，属自洽性检查，并非独立验证）。\n")
     L.append(f"- 远端截面 y_far={Y_FAR}：Y={g_far['Y']:.3f} m，内边 {g_far['xl']:.1f} ~ {g_far['xr']:.1f} px（间距 {g_far['du']:.1f} px）")
     L.append(f"- 近端截面 y_near={Y_NEAR}：Y={g_near['Y']:.3f} m，内边 {g_near['xl']:.1f} ~ {g_near['xr']:.1f} px（间距 {g_near['du']:.1f} px）")
     L.append(f"- 两截面真实纵向长度 L_real = {g_far['Y']:.3f} - {g_near['Y']:.3f} = **{L_real:.4f} m**\n")
@@ -345,7 +345,7 @@ def main():
     L.append(f"- 相邻三点归一化叉积面积最大值：**{max(norm_areas):.3e}**（要求 < 0.01）")
     L.append(f"- 叉积面积原始最大值：{max(raw_areas):.3e} px²")
     L.append(f"- 10 点到拟合直线最大距离：{max_dist_line:.3e} px\n")
-    L.append("## 验证 3：尺度换算与 BEV 车道宽反算\n")
+    L.append("## 尺度换算与 BEV 车道宽端到端自洽复核（非独立验证）\n")
     L.append("```")
     L.append(f"x_per_pix = W_real / W_px = {LANE_WIDTH_M} m / {LANE_WIDTH_M*PX_PER_M:.0f} px = {x_per_pix:.8f} m/px")
     L.append(f"y_per_pix = L_real / L_px = {L_real:.4f} m / {H_bev} px = {y_per_pix:.8f} m/px")
@@ -354,6 +354,7 @@ def main():
         L.append(f"BEV 实测车道宽像素数（{len(measurements)} 行有效）：中位 {width_px_med:.2f} px，均值 {width_px_mean:.2f} px，std {width_px_std:.2f} px")
         L.append(f"反算真实宽度 = {width_px_med:.2f} px * {x_per_pix:.8f} m/px = {back_width_m:.4f} m")
         L.append(f"相对误差 = ({back_width_m:.4f} - {LANE_WIDTH_M}) / {LANE_WIDTH_M} = {err_pct:+.2f}%  （要求 |误差| < 5%）")
+        L.append("注：BEV 目标矩形按 W_real=0.85 m × 400 px/m 定义，回量宽度为构造性端到端复核；DLT 重投影与共线残差同样由构造保证接近 0，只能证明实现/数学一致；尺度唯一独立的物理依据是卷尺实测车道宽 0.85 m。")
     else:
         L.append("BEV 中未能自动检测到左右白线内边（需检查阈值/人工测量）")
     L.append("```\n")

@@ -248,8 +248,8 @@ def main():
     lines.append(row("vp_v − cy", "px", lambda r: r["vp_y"] - r["cy"]))
     lines.append(f"| 俯仰角 pitch | {r1['pitch']:+.3f}° | {r2['pitch']:+.3f}° | {r2['pitch'] - r1['pitch']:+.3f}° |")
     lines.append(f"| 偏航角 psi | {r1['yaw']:+.3f}° | {r2['yaw']:+.3f}° | {r2['yaw'] - r1['yaw']:+.3f}° |")
-    lines.append(f"| 俯仰（K⁻¹方向向量对照） | {r1['pitch_Kinv']:+.3f}° | {r2['pitch_Kinv']:+.3f}° | {r2['pitch_Kinv'] - r1['pitch_Kinv']:+.3f}° |")
-    lines.append(f"| 偏航（K⁻¹方向向量对照） | {r1['yaw_Kinv']:+.3f}° | {r2['yaw_Kinv']:+.3f}° | {r2['yaw_Kinv'] - r1['yaw_Kinv']:+.3f}° |")
+    lines.append(f"| 俯仰（K⁻¹ 等价写法） | {r1['pitch_Kinv']:+.3f}° | {r2['pitch_Kinv']:+.3f}° | {r2['pitch_Kinv'] - r1['pitch_Kinv']:+.3f}° |")
+    lines.append(f"| 偏航（K⁻¹ 等价写法） | {r1['yaw_Kinv']:+.3f}° | {r2['yaw_Kinv']:+.3f}° | {r2['yaw_Kinv'] - r1['yaw_Kinv']:+.3f}° |")
     lines.append(row("画面底边行左右线(延长线)间距", "px", lambda r: r["width_bottom"]))
     lines.append(f"| 底边处左右线是否在画面内 | {r1['bottom_in_frame']} | {r2['bottom_in_frame']} | — |")
     lines.append(row("左线斜率 a_L", "", lambda r: r["left"]["a"]))
@@ -281,7 +281,7 @@ def main():
                  "已知的相机-车身安装外参（标定结果）、直线稳态行驶多次观测统计。"
                  "另外消失点与车辆横向位置无关，因此位置正常而横向误差 e≠0 说明车辆未摆正（或相机安装偏航存在偏差）。\n")
     lines.append("## 说明\n")
-    lines.append("- 小车相机固定安装、无法改变姿态，故采用手机拍摄的抬高/镜头上抬前后图完成本项对照；同段蓝色车道的两张小车相机图对照（无姿态变化，仅车辆位置不同）见 `doc/task4_car_stats.md`。")
+    lines.append("- 小车相机固定安装、无法改变姿态，故采用手机拍摄的抬高/镜头上抬前后图完成本项对照；同段蓝色车道的两张小车相机图对照（无姿态变化，仅车辆位置不同）见 2.4.4 节补充对照。")
     lines.append("- 内参由 EXIF 35mm 等效焦距近似（f = f35 × 图像对角线像素 / 43.2666），主点取图像中心、未做畸变校正，绝对角度有百分之几的不确定度，两张图的消失点像素坐标与角度变化量是稳健的。")
     lines.append("- 输出图：`imgs/task4_pose1.png`、`imgs/task4_pose2.png`")
 

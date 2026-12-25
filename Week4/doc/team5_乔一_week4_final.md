@@ -10,19 +10,19 @@
 |---|---|---|
 | 1 | 开发环境与可复现 | `lane` 环境（Python 3.8.20）、`code/environment.yml`、`imgs/task1_conda_envs.png`、四库版本输出（见 2.1.2） |
 | 2 | 图像、光照与脊响应 | `code/week4_vision.py`、四联图、d 扫描图、uint8/int16 对照图、两组工况掩膜统计表与结论 |
-| 3 | 单应矩阵与尺度换算 | `code/week4_homography.py`、DLT/共线/尺度三项验证数据与 BEV 图 |
+| 3 | 单应矩阵与尺度换算 | `code/week4_homography.py`、DLT/共线/尺度换算数据与 BEV 图 |
 | 4 | 消失点与相机姿态 | `code/week4_pose.py`、两张图的消失点与角度估计、对照表、结论 |
 
 实验素材：任务 2、3 用小车相机图（640×480 PNG），任务 4 用手机拍摄的抬高前后对照图（另有小车两张不同位置图作补充），放置在 `imgs/input/` 目录：
 
 | 文件 | 来源 | 用途 |
 |---|---|---|
-| `imgs/input/clear.jpg` | 小车相机 `14af56ab6f656550f6cb3caa1ed855e6.png`（离桥较远，正常光照） | 任务 2 normal 工况、任务 3 标定图 |
-| `imgs/input/shade.jpg` | 小车相机 `a20769d40790c008eb2ee7fbaef0ed43.png`（桥下阴影处） | 任务 2 shade 对比工况 |
-| `imgs/input/calibration.jpg` | 同 `clear.jpg` | 任务 3 单应矩阵 |
+| `imgs/input/clear.png` | 小车相机 `14af56ab6f656550f6cb3caa1ed855e6.png`（离桥较远，正常光照） | 任务 2 normal 工况、任务 3 标定图 |
+| `imgs/input/shade.png` | 小车相机 `a20769d40790c008eb2ee7fbaef0ed43.png`（桥下阴影处） | 任务 2 shade 对比工况 |
+| `imgs/input/calibration.png` | 同 `clear.png` | 任务 3 单应矩阵 |
 | `imgs/input/pose1_phone.jpg` | 手机 vivo X200s `IMG_20261224_170807.jpg`（原姿态） | 任务 4 抬高前后对照 before |
 | `imgs/input/pose2_phone.jpg` | 手机 vivo X200s `IMG_20261224_170811.jpg`（抬高高度+镜头上抬） | 任务 4 抬高前后对照 after |
-| `imgs/input/pose1.jpg` / `imgs/input/pose2.jpg` | 同 `clear.jpg` / `shade.jpg`（小车相机两张不同位置图） | 任务 4 补充对照（无姿态变化） |
+| `imgs/input/pose1.png` / `imgs/input/pose2.png` | 同 `clear.png` / `shade.png`（小车相机两张不同位置图） | 任务 4 补充对照（无姿态变化） |
 
 > 小车相机内参取自组内参考资料（第五组参考资料 / baseline）：`fx=570.64, fy=570.02, cx=329.20, cy=251.58`，640×480，bgr8，无畸变；手机内参由 EXIF 估算（见 2.4 节）。
 
@@ -95,8 +95,8 @@ opencv-python                 4.10.0.84
 
 #### 2.2.1 图像读取与预处理
 
-- 输入为小车相机图 640×480（`clear.jpg` 正常光照，`shade.jpg` 桥下阴影），`cv2.imread` 读入为 uint8、BGR、(H, W, 3)；每张总像素 307200；
-- `cv2.imread` 的 BGR 与 Matplotlib 的 RGB 混用不报错但颜色错误，四联图中用 `img[:, :, ::-1]` 显示通道错序图；
+- 输入为小车相机图 640×480（`clear.png` 正常光照，`shade.png` 桥下阴影；小车的 5 张输入图虽早期为 PNG 内容，已统一改为 `.png` 扩展名），`cv2.imread` 读入为 uint8、BGR、(H, W, 3)；每张总像素 307200；
+- `cv2.imread` 的 BGR 与 Matplotlib 的 RGB 混用不报错但颜色错误：正确显示需先 `rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)`；四联图中的“通道错序图”是对正确 RGB 图再做 `rgb[:, :, ::-1]`（把 RGB 图当 BGR 解读后直接显示，红蓝通道互换），而非对 BGR 原数组翻转（`normal[:, :, ::-1]` 实际等价于正确显示，两图会完全一样）；
 - HLS 的 L 通道：`cv2.cvtColor(img, cv2.COLOR_BGR2HLS)[:, :, 1]`。
 
 #### 2.2.2 脊响应算子
@@ -123,7 +123,7 @@ def ridge_response(L, d, mode="int16"):
 - 取 `min` 使只有一侧亮的阶跃边缘响应被压为 0，只保留“中间亮、两侧暗”的窄脊（白线）；
 - 光照乘性模型 `I = a·R`：局部差值 `L(x)-L(x-d)` 中同一位置附近的光照因子 a 近似相同而被消去，因此比绝对阈值更抗光照变化；`d` 取线宽量级，过小判为平坦、过大跨线。
 
-#### 2.2.3 d 扫描（normal，clear.jpg）
+#### 2.2.3 d 扫描（normal，clear.png）
 
 小车图整体偏暗（傍晚/阴天），车道白线 L 约 110～150、路面约 50～70，故 ROI（y ≥ 0.80H，车道所在底部区域）内以 `L>95 且 S<70` 的像素作参考白线（共 5916 px），统计 `ridge > 40` 掩膜对其命中率（retention）：
 
@@ -188,7 +188,7 @@ def ridge_response(L, d, mode="int16"):
 
 #### 2.3.1 图像与已知物理量
 
-- 标定图 `imgs/input/calibration.jpg`（小车相机图 1，640×480）；
+- 标定图 `imgs/input/calibration.png`（小车相机图 1，640×480）；
 - **车道宽（白线内边到内边，卷尺实测，与此前标定图同一蓝色车道）W_real = 0.85 m**；
 - 相机内参（组内参考参数）：`fx=570.64, fy=570.02, cx=329.20, cy=251.58`，640×480，无畸变。
 
@@ -213,7 +213,7 @@ b = (y − cy) / fy
 地面纵向距离 Y = s · (b·sinθ + cosθ)
 ```
 
-在 y=405…475 多行计算：相机高度 `h = 0.1903 m`（各行标准差 1.2×10⁻¹⁶ m，说明内参/俯仰/车道宽三者自洽；与组内参考 BEV 纵向范围 7.612 m 同一量级）。
+在 y=405…475 多行计算：相机高度 `h = 0.1903 m`（各行标准差 1.2×10⁻¹⁶ m；该恒定由直线模型与投影关系在代数上自然成立，属参数自洽性检查而非独立验证；推导纵向范围与组内参考 BEV 纵向长度 7.612 m 同一量级，可作量级旁证）。
 
 取远端截面 y_far=420、近端截面 y_near=474：
 
@@ -255,7 +255,7 @@ def dlt_homography(src, dst):
     return H / H[2, 2]
 ```
 
-#### 2.3.5 三项验证结果
+#### 2.3.5 三项检查结果
 
 **验证 1：DLT 与 `cv2.getPerspectiveTransform` 对比**
 
@@ -273,7 +273,7 @@ def dlt_homography(src, dst):
 | 叉积面积原始最大值 | 0.000 px² | — |
 | 10 点到拟合直线最大距离 | 0.000 px | — |
 
-**验证 3：尺度换算与 BEV 车道宽反算**
+**尺度换算与 BEV 车道宽端到端自洽复核（非独立验证）**
 
 ```text
 x_per_pix = W_real / W_px = 0.85 m / 340 px = 0.00250000 m/px
@@ -290,7 +290,7 @@ BEV 实测车道宽像素数（314 行有效）：中位 340.00 px，均值 340.
 
 ![共线验证](../imgs/task3_collinearity.png)
 
-说明：较小的重投影/共线残差只证明单应矩阵数学正确；物理尺度由卷尺实测的 0.85 m 车道宽与相机内参推导的纵向距离共同确定，并在 BEV 中反量车道宽验证（误差 0.00%）。相机高度 h=0.1903 m 在多行上恒定，且推导出的纵向距离范围与组内参考 BEV 纵向长度 7.612 m 量级一致，佐证了尺度自洽。
+说明：DLT 重投影残差与共线残差由构造（四点映射、在梯形边上取点）保证接近 0，只能说明矩阵求解与实现正确，不是独立精度证明；BEV 目标矩形本来就按 `W_real = 0.85 m × 400 px/m` 定义，回量宽度 340 px → 0.8500 m（误差 0.00%）属于端到端自洽复核，同样不能算独立标定。尺度上唯一的独立物理依据是卷尺实测的车道宽 0.85 m；相机高度 h=0.1903 m 的恒定性也是代数上必然的，仅说明公式使用一致，推导纵向范围与组内参考 BEV 7.612 m 同量级可作为量级旁证。
 
 ---
 
@@ -299,6 +299,7 @@ BEV 实测车道宽像素数（314 行有效）：中位 340.00 px，均值 340.
 源文件：`code/week4_pose.py`（手机抬高前后对照，主结果）；`code/week4_pose_car.py`（小车相机两张不同位置图，补充对照）。统计结果由脚本输出，整理如下。
 
 > **素材说明**：小车相机固定安装、无法改变安装姿态，无法得到“抬高/改变相机姿态后重拍”的小车对照图。因此本任务主结果采用此前手机（vivo X200s）在同一车位拍摄的抬高/镜头上抬前后两张图；同段蓝色车道的两张小车相机图（车辆沿车道位置不同、相机姿态不变）作为补充，用于说明消失点与车辆位置无关。
+
 
 #### 2.4.1 图像与相机内参
 
@@ -326,7 +327,7 @@ f_full = 23 × √(3072²+4096²) / √(36²+24²) = 23 × 5120 / 43.2666 ≈ 27
                                       （光轴左偏时车道方向在光轴右侧，消失点在 cx 右侧，vp_u − cx > 0）
 ```
 
-同时用 `K⁻¹[u, v, 1]ᵀ` 归一化方向向量计算俯仰/偏航作对照，结果一致。
+同时给出 `K⁻¹[u, v, 1]ᵀ` 归一化方向向量的写法；它与上面的 atan2 公式**代数等价**（d_z 约掉），仅作一致性检查，不是独立验证。
 
 #### 2.4.3 两张图像的消失点与角度估计（抬高前后）
 
@@ -338,8 +339,8 @@ f_full = 23 × √(3072²+4096²) / √(36²+24²) = 23 × 5120 / 43.2666 ≈ 27
 | vp_v − cy | −255.464 px | +35.489 px | +290.954 px |
 | 俯仰角 pitch | −12.695° | +1.792° | **+14.487°** |
 | 偏航角 psi | −1.379° | −1.102° | **+0.277°** |
-| 俯仰（K⁻¹ 方向向量对照） | −12.695° | +1.792° | +14.487° |
-| 偏航（K⁻¹ 方向向量对照） | −1.379° | −1.102° | +0.277° |
+| 俯仰（K⁻¹ 等价写法） | −12.695° | +1.792° | +14.487° |
+| 偏航（K⁻¹ 等价写法） | −1.379° | −1.102° | +0.277° |
 | 画面底边行左右线(延长线)间距 | 1533.5 px | 1101.5 px | −432.0 px |
 | 底边处左右线是否在画面内 | 否（延长线） | 是 | — |
 
@@ -362,7 +363,11 @@ f_full = 23 × √(3072²+4096²) / √(36²+24²) = 23 × 5120 / 43.2666 ≈ 27
 - **基本不变的量**：偏航角 −1.38° → −1.10°（Δ=+0.28°）；消失点列号 612.7 → 618.2 px（Δ=+5.5 px）；
 - 结论：pose2 相对 pose1 相机被抬高且镜头上抬，消失点行号明显下移，俯仰角由负（低头）变为 +1.79°（略微上仰），符合“光轴上抬为正”的符号约定；偏航几乎不变，说明重拍主要改变了相机俯仰。消失点位置只由相机相对车道的朝向决定，与相机横向位置无关。
 
-**补充：小车相机两张不同位置图**（`pose1.jpg`/`pose2.jpg`，相机固定安装、仅车辆沿车道位置不同，内参组内参考参数）。结果：pose1 VP=(313.91, 388.01)、pitch=+13.46°、yaw=−1.53°；pose2 VP=(269.30, 385.07)、pitch=+13.18°、yaw=−5.99°。消失点行号与俯仰几乎不变（Δ=−0.28°），偏航差 −4.46°（车辆相对车道方向未完全对正或远端弯道影响）。这印证了“消失点位置只由相机朝向决定、与车辆位置无关”；标注图见 `imgs/task4_car_pose1.png`、`imgs/task4_car_pose2.png`。
+**补充：小车相机两张不同位置图**（`pose1.png`/`pose2.png`，相机固定安装、仅车辆沿车道位置不同，内参组内参考参数）。结果：pose1 VP=(313.91, 388.01)、pitch=+13.46°、yaw=−1.53°；pose2 VP=(269.30, 385.07)、pitch=+13.18°、yaw=−5.99°。消失点行号与俯仰几乎不变（Δ=−0.28°），偏航差 −4.46°（车辆相对车道方向未完全对正或远端弯道影响）。这印证了“消失点位置只由相机朝向决定、与车辆位置无关”；标注图如下：
+
+![小车补充 pose1 消失点与车道线拟合](../imgs/task4_car_pose1.png)
+
+![小车补充 pose2 消失点与车道线拟合](../imgs/task4_car_pose2.png)
 
 #### 2.4.5 能否区分“相机装歪”与“车辆未摆正”
 
@@ -372,9 +377,9 @@ f_full = 23 × √(3072²+4096²) / √(36²+24²) = 23 × 5120 / 43.2666 ≈ 27
 
 ## 3. 问题与说明
 
-1. **素材说明**：任务 2、3 使用两张小车相机图（640×480），内参采用组内参考参数；任务 4 因小车相机固定安装无法改变姿态，使用手机拍摄的抬高/镜头上抬前后两张图完成“变换相机重拍”对照（内参由 EXIF 23 mm 等效焦距估算），小车相机两张不同位置图作为“消失点与车辆位置无关”的补充对照。
+1. **素材说明**：任务 2、3 使用两张小车相机图（640×480），内参采用组内参考参数；任务 4 因小车相机固定安装无法改变姿态，使用手机拍摄的抬高/镜头上抬前后两张图完成“变换相机重拍”对照（偏航为手机镜头相对车道方向，内参由 EXIF 23 mm 等效焦距估算），小车相机两张不同位置图作为“消失点与车辆位置无关”的补充对照。
 2. **低照度处理**：小车图整体偏暗，任务 2 的 d 扫描参考白线改用 `L>95 & S<70`（在底部车道 ROI 内）；脊响应阈值取 40；结论主要依据相对亮度差。
-3. **任务 3 纵向尺度**：小车图未铺卷尺，车道宽 0.85 m 来自卷尺实测（同一车道），纵向长度由相机内参 + 消失点俯仰 + 车道宽按地面几何推导；推导相机高度 0.1903 m 恒定且纵向范围与组内参考 BEV 长度 7.612 m 量级一致，可作为自洽性验证。
+3. **任务 3 纵向尺度**：小车图未铺卷尺，车道宽 0.85 m 来自卷尺实测（同一车道），纵向长度由相机内参 + 消失点俯仰 + 车道宽按地面几何推导；推导相机高度 0.1903 m 恒定是代数上必然的（参数自洽性检查），纵向范围与组内参考 BEV 长度 7.612 m 量级一致；BEV 宽度回量属端到端自洽复核（非独立验证），尺度唯一独立依据为卷尺实测 0.85 m。
 4. **软件版本**：opencv-python 固定 4.10.0.84；numpy 1.24.4 仅一份（pip 安装），未出现 conda/pip 双重安装。
 
 ---
@@ -385,7 +390,7 @@ f_full = 23 × √(3072²+4096²) / √(36²+24²) = 23 × 5120 / 43.2666 ≈ 27
 Week4/
 ├── code/
 │   ├── week4_vision.py        # 任务 2：四联图、d 扫描、uint8/int16、掩膜统计
-│   ├── week4_homography.py    # 任务 3：DLT、共线验证、BEV 与尺度换算
+│   ├── week4_homography.py    # 任务 3：DLT、共线检查、BEV 与尺度换算
 │   ├── week4_pose.py          # 任务 4：消失点与俯仰/偏航估计（手机抬高前后）
 │   ├── week4_pose_car.py      # 任务 4 补充：小车相机两张不同位置图对照
 │   └── environment.yml        # 任务 1：conda 环境导出
@@ -401,16 +406,16 @@ Week4/
     ├── task3_source_corners.png / task3_bev.png / task3_bev_width.png / task3_collinearity.png
     ├── task4_pose1.png / task4_pose2.png          # 手机抬高前后标注图
     ├── task4_car_pose1.png / task4_car_pose2.png  # 小车补充标注图
-    └── input/                                     # 输入图像：clear/shade/calibration（小车相机）、
-                                                   # pose1_phone/pose2_phone（手机）、pose1/pose2（小车补充）
+    └── input/                                     # 输入图像：clear.png/shade.png/calibration.png（小车相机 PNG）、
+                                                   # pose1_phone.jpg/pose2_phone.jpg（手机 JPEG）、pose1.png/pose2.png（小车补充 PNG）
 ```
 
-运行命令（`lane` 环境中，或 `env -u PYTHONPATH`）：
+运行命令（`lane` 环境中，或 `env -u PYTHONPATH`；`--docs-dir /tmp/week4_stats` 让脚本输出的统计文件写到临时目录，保持 `doc/` 只有报告）：
 
 ```bash
-cd /home/a/claude_code/Week4
-env -u PYTHONPATH ~/miniconda3/envs/lane/bin/python code/week4_vision.py --normal imgs/input/clear.jpg --shade imgs/input/shade.jpg --out-dir imgs --docs-dir doc --width 640 --roi-top-frac 0.80 --ref-l-thr 95 --ridge-thr 40 --d 50
-env -u PYTHONPATH ~/miniconda3/envs/lane/bin/python code/week4_homography.py
-env -u PYTHONPATH ~/miniconda3/envs/lane/bin/python code/week4_pose.py        # 手机抬高前后（主结果）
-env -u PYTHONPATH ~/miniconda3/envs/lane/bin/python code/week4_pose_car.py    # 小车补充对照
+cd ~/桌面/weekly_tasks/Week4
+env -u PYTHONPATH ~/miniconda3/envs/lane/bin/python code/week4_vision.py --normal imgs/input/clear.png --shade imgs/input/shade.png --out-dir imgs --docs-dir /tmp/week4_stats --width 640 --roi-top-frac 0.80 --ref-l-thr 95 --ridge-thr 40 --d 50
+env -u PYTHONPATH ~/miniconda3/envs/lane/bin/python code/week4_homography.py --docs-dir /tmp/week4_stats
+env -u PYTHONPATH ~/miniconda3/envs/lane/bin/python code/week4_pose.py --docs-dir /tmp/week4_stats
+env -u PYTHONPATH ~/miniconda3/envs/lane/bin/python code/week4_pose_car.py --docs-dir /tmp/week4_stats
 ```

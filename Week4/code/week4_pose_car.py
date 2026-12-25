@@ -2,8 +2,8 @@
 """Week4 任务 4：消失点与相机姿态（小车相机图 640x480）。
 
 输入:
-    imgs/input/pose1.jpg  小车相机图 1 (IMG/hash 14af56...，离桥较远，正常光照)
-    imgs/input/pose2.jpg  小车相机图 2 (a20769...，桥下阴影处，车辆位置不同)
+    imgs/input/pose1.png  小车相机图 1 (IMG/hash 14af56...，离桥较远，正常光照)
+    imgs/input/pose2.png  小车相机图 2 (a20769...，桥下阴影处，车辆位置不同)
 
 内参（组内参考参数，第五组参考资料 / baseline，640x480，bgr8，无畸变）:
     fx=570.64, fy=570.02, cx=329.20, cy=251.58
@@ -128,7 +128,7 @@ def analyze(path, label):
     pitch = math.degrees(math.atan2(yv - CY, FY))
     yaw = math.degrees(math.atan2(xv - CX, FX))
 
-    # 用 K^-1 [u,v,1]^T 方向向量对照
+    # 用 K^-1 [u,v,1]^T 方向向量（与 atan2 公式代数等价，仅作一致性检查）
     Kinv = np.array([[1.0 / FX, 0, -CX / FX],
                      [0, 1.0 / FY, -CY / FY],
                      [0, 0, 1.0]])
@@ -172,8 +172,8 @@ def main():
     ap = argparse.ArgumentParser()
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.dirname(here)
-    ap.add_argument("--image1", default=os.path.join(root, "imgs", "input", "pose1.jpg"))
-    ap.add_argument("--image2", default=os.path.join(root, "imgs", "input", "pose2.jpg"))
+    ap.add_argument("--image1", default=os.path.join(root, "imgs", "input", "pose1.png"))
+    ap.add_argument("--image2", default=os.path.join(root, "imgs", "input", "pose2.png"))
     ap.add_argument("--out-dir", default=os.path.join(root, "imgs"))
     ap.add_argument("--docs-dir", default=os.path.join(root, "doc"))
     args = ap.parse_args()
@@ -204,8 +204,8 @@ def main():
     lines.append(f"| vp_v − cy | {r1['vp_y']-CY:+.2f} px | {r2['vp_y']-CY:+.2f} px | {(r2['vp_y']-CY)-(r1['vp_y']-CY):+.2f} px |")
     lines.append(f"| 俯仰角 pitch | {r1['pitch']:+.2f}° | {r2['pitch']:+.2f}° | {r2['pitch']-r1['pitch']:+.2f}° |")
     lines.append(f"| 偏航角 psi | {r1['yaw']:+.2f}° | {r2['yaw']:+.2f}° | {r2['yaw']-r1['yaw']:+.2f}° |")
-    lines.append(f"| 俯仰（K⁻¹方向向量对照） | {r1['pitch_k']:+.2f}° | {r2['pitch_k']:+.2f}° | {r2['pitch_k']-r1['pitch_k']:+.2f}° |")
-    lines.append(f"| 偏航（K⁻¹方向向量对照） | {r1['yaw_k']:+.2f}° | {r2['yaw_k']:+.2f}° | {r2['yaw_k']-r1['yaw_k']:+.2f}° |")
+    lines.append(f"| 俯仰（K⁻¹ 等价写法） | {r1['pitch_k']:+.2f}° | {r2['pitch_k']:+.2f}° | {r2['pitch_k']-r1['pitch_k']:+.2f}° |")
+    lines.append(f"| 偏航（K⁻¹ 等价写法） | {r1['yaw_k']:+.2f}° | {r2['yaw_k']:+.2f}° | {r2['yaw_k']-r1['yaw_k']:+.2f}° |")
     lines.append(f"| 底边行左右线间距 | {r1['width_bottom']:.1f} px | {r2['width_bottom']:.1f} px | {r2['width_bottom']-r1['width_bottom']:+.1f} px |")
     lines.append("\n## 直线拟合质量\n")
     lines.append("| 图像 | 左线点数 | 右线点数 | 左线中位/最大残差(px) | 右线中位/最大残差(px) | 左线 a | 右线 a |")

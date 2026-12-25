@@ -2,8 +2,8 @@
 """Week4 任务 2：图像、光照与脊响应。
 
 用法:
-    python code/week4_vision.py --normal imgs/input/clear.jpg \
-        --shade imgs/input/shade.jpg --out-dir imgs --docs-dir doc --width 640 --roi-top-frac 0.80 --ref-l-thr 95 --ridge-thr 40 --d 50
+    python code/week4_vision.py --normal imgs/input/clear.png \
+        --shade imgs/input/shade.png --out-dir imgs --docs-dir /tmp/week4_stats --width 640 --roi-top-frac 0.80 --ref-l-thr 95 --ridge-thr 40 --d 50
 
 产出（out-dir）:
     task2_quad_<label>.png          四联图：原图 / 通道错序 / HLS-L / 脊响应
@@ -132,10 +132,11 @@ def main():
 
     # ---------- (2) 四联图 ----------
     fig, axes = plt.subplots(2, 2, figsize=(14, 16))
-    axes[0, 0].imshow(cv2.cvtColor(normal, cv2.COLOR_BGR2RGB))
-    axes[0, 0].set_title("Original (BGR read -> RGB shown)")
-    axes[0, 1].imshow(normal[:, :, ::-1])
-    axes[0, 1].set_title("Channel swapped  img[:, :, ::-1]")
+    rgb = cv2.cvtColor(normal, cv2.COLOR_BGR2RGB)
+    axes[0, 0].imshow(rgb)
+    axes[0, 0].set_title("Original (RGB shown)")
+    axes[0, 1].imshow(rgb[:, :, ::-1])   # 真正的通道错序：把 RGB 图当作 BGR 显示
+    axes[0, 1].set_title("Channel swapped (BGR shown as RGB)")
     axes[1, 0].imshow(L, cmap="gray", vmin=0, vmax=255)
     axes[1, 0].set_title("HLS L channel")
     axes[1, 1].imshow(ridge16, cmap="gray", vmin=0, vmax=255)
