@@ -1,0 +1,7 @@
+e_true,ok,reason,e_est,de_cm,passed
+0.55,True,ok,0.5499999999999995,-5.551115123125783e-14,True
+0.7,True,ok,0.6999999999999992,-7.771561172376096e-14,True
+0.85,True,ok,0.8499999999999998,-2.220446049250313e-14,True
+1.0,True,ok,0.9974999999999988,-0.2500000000001168,True
+1.2,False,no_line,nan,nan,False
+1.3,False,no_line,nan,nan,False

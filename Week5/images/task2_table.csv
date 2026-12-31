@@ -1,0 +1,27 @@
+quantity,value,unit,source_in_script
+segL,"(207, 232)",px(seg),task2.row479_segments: segL
+segR,"(398, 420)",px(seg),task2.row479_segments: segR
+x_left,219.50,px,x_left = 0.5*(segL[0]+segL[1])
+x_right,409.00,px,x_right = 0.5*(segR[0]+segR[1])
+x_center,314.250,px,x_center = (x_left+x_right)/2
+x_per_pix,0.005,m/px,week5_pipeline.X_PER_PIX
+e_script,-0.02875,m,e_script = (x_center - W_BEV/2)*X_PER_PIX
+e_pipeline,-0.02909,m,detect_bev(bev)['e']
+diff_script_pipeline,0.00034,m,e_script - e_prog
+psi_pipeline,-2.5309,deg,detect_bev(bev)['psi_deg']
+e_ref_independent,-0.01082,m,independent_ref_e(): 0.5*(XL+XR)
+diff_script_ref,-0.01793,m,e_script - ref['e_ref']
+lane_inner_width_row479,165,px,segR[0]-segL[1]-1
+lane_inner_width_row479_m,0.8250,m,inner_px*X_PER_PIX
+L_axle_to_meas,1.8,m,L_AXLE_TO_MEAS (任务书给定 L≈1.8m)
+baseline_status,未提供,-,任务2基线对照跳过（未编造数字）
+coupling_-8deg,-0.25297,m,L*np.tan(np.radians(-8))
+e_axle_-8deg,0.22422,m,e_script - coupling_-8deg
+coupling_-4deg,-0.12587,m,L*np.tan(np.radians(-4))
+e_axle_-4deg,0.09712,m,e_script - coupling_-4deg
+coupling_+4deg,0.12587,m,L*np.tan(np.radians(4))
+e_axle_+4deg,-0.15462,m,e_script - coupling_+4deg
+coupling_+8deg,0.25297,m,L*np.tan(np.radians(8))
+e_axle_+8deg,-0.28172,m,e_script - coupling_+8deg
+coupling_actual_psi,-0.07956,m,L*np.tan(psi_prog)
+e_axle_actual_psi,0.05081,m,e_script - coupling_actual_psi
